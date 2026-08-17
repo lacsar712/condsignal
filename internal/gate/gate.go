@@ -25,5 +25,6 @@ func (g *Gate) WaitReady() {
 func (g *Gate) SetReady() {
 	g.mu.Lock()
 	g.ready = true
+	g.cond.Signal()
 	g.mu.Unlock()
 }
