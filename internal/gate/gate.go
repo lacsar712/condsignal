@@ -25,5 +25,10 @@ func (g *Gate) WaitReady() {
 func (g *Gate) SetReady() {
 	g.mu.Lock()
 	g.ready = true
+	// Wake every waiter blocked in WaitReady(). Broadcast (not Signal) so
+	// that all current waiters are released, since a gate opens once for
+	// everyone. Signaling while holding the lock is correct and lets the
+	// woken waiters re-check the predicate under the lock.
+	g.cond.Broadcast()
 	g.mu.Unlock()
 }
